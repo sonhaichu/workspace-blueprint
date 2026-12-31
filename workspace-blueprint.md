@@ -38,7 +38,7 @@ The aim: give AI agents and the owner the same context, with the user making the
 | `archive/<item>/` | Work that is finished or dropped. | Keep the notes. Fix the structure. |
 | `knowledge/` | Reusable conclusions, one topic per file, listed in `index.md`. | Keep the notes and the list. |
 | `tmp/` | Temporary files, not in git. | Create if missing. |
-| `scripts/`, `templates/`, `.githooks/`, the five skills in `.claude/skills/` | Commands, note formats, commit check and agent workflows. | Match exactly. |
+| `scripts/`, `templates/`, `.githooks/`, the skills in `.claude/skills/` | Commands, note formats, commit check and agent workflows. | Match exactly. |
 | `.github/skills` | Symlink to `../.claude/skills`, for other agents. | Match exactly. |
 | `AGENTS.md`, `CLAUDE.md`, `README.md`, `.gitignore`, `.editorconfig` | Agent rules, guide and settings. | Merge. |
 | `*.code-workspace` | Opens the folder in VS Code. Named after the folder. | Keep an existing one. |
@@ -234,7 +234,7 @@ From now on, follow the `AGENTS.md` in the workspace.
 
 Generated. Do not edit or copy by hand. Use the unpack command in step 2.
 
-Files in this blueprint: 22
+Files in this blueprint: 23
 
 ## `global.md`
 
@@ -413,6 +413,45 @@ argument-hint: "[title or short description]"
    any. Do not start the work itself, and do not commit, unless asked.
 ``````
 
+## `workspace/.claude/skills/sync-item/SKILL.md`
+
+``````text path=workspace/.claude/skills/sync-item/SKILL.md mode=644 sha256=26370dd6f048182e06498e9d533c0154c8ce13a0f52e75dd547f465bfb2a93b9
+---
+name: sync-item
+description: Bring the notes of a work item in line with the current conversation, and propose the changes for approval. Use when the user wants to sync, align or update an item's notes or artifacts with the latest discussion or decisions, or before ending a long session.
+argument-hint: "[item folder or title, or empty for the current item]"
+---
+
+# Sync a work item with the conversation
+
+1. **Find the item.** Use the one this conversation is about. Ask if it is unclear. If there
+   is none, suggest the `start-item` skill.
+2. **List what changed in the conversation:** decisions, rejected options, new facts, changed
+   scope, and questions that were answered or raised.
+   - Separate what the user decided from what was only suggested. A suggestion is not a decision.
+   - If two statements conflict, use the user's latest one.
+   - If earlier messages were summarized or are missing, say so. Do not guess what they said.
+3. **Read all notes in the item.** Do not read `private/` without asking. Compare them with
+   the list, and look for:
+   - decisions, facts or answers that are missing
+   - content that is out of date or contradicts a decision
+   - effects of a decision on other files, such as `design.md` or `plan.md`
+   - notes that are newer than the conversation, or that it did not cover. Do not assume that
+     they are wrong.
+4. **Stop if everything matches.** Say so, and do not make a plan.
+5. **Propose the changes.** Use plan mode if it is available. If not, show them and wait.
+   - For each change, give the file, what it says now, what it should say, and why.
+   - Ask about anything unclear. Do not invent reasons or sources.
+   - Keep rejected options and replaced decisions, marked as such, because they explain a choice.
+   - Never propose a change to a file in `sources/` or `private/`.
+6. **Wait for approval.** Do not change anything before it.
+7. **Make only the approved changes**, including `Next step`. Then run
+   `scripts/check.sh <item-folder>`.
+8. **Report** what changed and what is still open. Do not commit unless asked.
+
+For structure problems, use the `check-item` skill.
+``````
+
 ## `workspace/.editorconfig`
 
 ``````text path=workspace/.editorconfig mode=644 sha256=3a151560c443f6fe8a734313554126e8625ff1ae0642d44115f9bd097b873390
@@ -491,7 +530,7 @@ private/
 
 ## `workspace/AGENTS.md`
 
-``````text path=workspace/AGENTS.md mode=644 sha256=2ce537c79c6a3fd835120c068db435d9360af707731e06e525813fc796826ed8
+``````text path=workspace/AGENTS.md mode=644 sha256=74e938a8ef67e009d0723e6bc854194fe60c2c4914f4a76240fcf555b8535a96
 # Agent instructions
 
 This is a personal workspace for notes and draft work, mostly markdown. It gives
@@ -516,6 +555,7 @@ See [README.md](README.md) for the folder map and scripts.
   the `start-item` skill, never by hand.
 - Separate facts from assumptions, and cite the source of each important fact.
 - The user makes the decisions. Give options and a recommendation, then wait.
+- When the user makes a decision, record it in the item right away.
 - Update the item's `Next step` at the end of a work session.
 - Put temporary files in `tmp/`.
 - Link to code repositories. Do not copy or clone them into this workspace.
@@ -565,6 +605,7 @@ If you cannot load skills, open the file and follow it.
 | Research a code repository | `.claude/skills/research-repo/SKILL.md` |
 | Save knowledge from an article, document or finding | `.claude/skills/add-knowledge/SKILL.md` |
 | Check and fix the structure of items | `.claude/skills/check-item/SKILL.md` |
+| Align an item's notes with the conversation | `.claude/skills/sync-item/SKILL.md` |
 | Finish or drop an item | `.claude/skills/finish-item/SKILL.md` |
 
 For "what's in my inbox?", run `scripts/list.sh` and suggest what to finish or drop.
@@ -591,7 +632,7 @@ For "what's in my inbox?", run `scripts/list.sh` and suggest what to finish or d
 
 ## `workspace/README.md`
 
-``````text path=workspace/README.md mode=644 sha256=caf7c598d2b16280d57c0813b0a793c5b7e804a249338882f8f7c02fb92c26ca
+``````text path=workspace/README.md mode=644 sha256=47a59246b679c14e00c4c9a450df154ccd3a670328fa8c67279e03176f9f3cda
 # Workspace
 
 A personal, local workspace for notes and draft work. AI agents can use it to
@@ -663,6 +704,9 @@ last file change and the next step.
 This reports empty fields and sections, files not linked from `index.md`, and broken
 links. It changes nothing. To fix the problems, ask an agent to check the items. It
 proposes a plan and waits for your approval.
+
+After a long conversation, ask the agent to sync the item. It compares the notes with what
+you discussed, proposes changes and waits for your approval.
 
 ## Finish
 
