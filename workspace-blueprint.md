@@ -955,7 +955,7 @@ PERL
 
 ## `workspace/scripts/finish.sh`
 
-``````text path=workspace/scripts/finish.sh mode=755 sha256=ea2623a4dbfb4cb9b204ecd653a610ad1270acd98249da037cc3699c8ad14a6e
+``````text path=workspace/scripts/finish.sh mode=755 sha256=c4fd80bfcce072efb0941376f66e53e349999b020450a5b570c5ac54781556d0
 #!/usr/bin/env bash
 set -euo pipefail
 
@@ -994,7 +994,8 @@ mkdir -p "$root/archive"
 mv "$source" "$target"
 echo "archive/$item/index.md"
 
-links="$(grep -rlF "inbox/$item" "$root/knowledge" "$root/inbox" "$root/archive" \
+# Notes in other inbox items link to this one as ../<item>, without "inbox/".
+links="$(grep -rlF -e "inbox/$item" -e "../$item" "$root/knowledge" "$root/inbox" "$root/archive" \
   --include='*.md' --exclude-dir=private 2>/dev/null || true)"
 if [ -n "$links" ]; then
   echo "These files still link to inbox/$item:" >&2
